@@ -18,10 +18,21 @@ Data: `ECoG_Handpose.mat` (one subject, 60-electrode 6x10 high-density grid, 5 m
 ## Data
 The recording is **not** in this repository (123 MB, above GitHub's 100 MB file limit, and it is patient data).
 
-
 ## Setup
 `pip install -r requirements.txt`
 
+## Run
+Outputs go to `results/` and `figures/`. Put `ECoG_Handpose.mat` in this folder, then:
+
+```bash
+for c in 0 1 2; do python exp0_reproduce.py config $c; done
+python exp0_reproduce.py nested
+python exp0_reproduce.py summary
+python exp0b_10mm.py
+python exp1_decimation.py && python exp1b_lmp_fusion.py && python exp2_glove.py && python make_figures.py
+```
+
+Needs numpy, scipy, scikit-learn and matplotlib. Runs in a few minutes on a laptop.
 
 ## Results (10 repeats of stratified 10-fold CV; NF = best of 1-3 PCA components, as in the paper)
 
