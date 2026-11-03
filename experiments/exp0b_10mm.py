@@ -1,6 +1,6 @@
 """Apply the same two changes (later window, drop trial 0) to the simulated 10 mm grids."""
 import numpy as np
-from ecog_pipeline import *
+from ecog_decoder.pipeline import *
 e, cue, _ = load("ECoG_Handpose.mat"); on, lab = cue_onsets(cue)
 sh = grand_onset_shift(highgamma_logpower(e), on); keep = np.arange(len(lab)) != 0
 r = []

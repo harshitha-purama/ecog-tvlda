@@ -17,7 +17,7 @@ os.makedirs('results', exist_ok=True); os.makedirs('figures', exist_ok=True)
 import json, os, sys
 import numpy as np
 from sklearn.model_selection import StratifiedKFold
-from ecog_pipeline import *
+from ecog_decoder.pipeline import *
 
 e, cue, _ = load("ECoG_Handpose.mat")
 on, lab = cue_onsets(cue)

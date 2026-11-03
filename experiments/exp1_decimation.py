@@ -8,7 +8,7 @@ import os
 os.makedirs('results', exist_ok=True); os.makedirs('figures', exist_ok=True)
 import json
 import numpy as np
-from ecog_pipeline import *
+from ecog_decoder.pipeline import *
 
 REPS = 10
 NFS = (1, 2, 3)

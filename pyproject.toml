@@ -1,0 +1,19 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "ecog-decoder"
+version = "0.1.0"
+description = "ECoG hand-pose decoding: TVLDA gesture classification and continuous glove regression"
+requires-python = ">=3.10"
+dependencies = ["numpy", "scipy", "scikit-learn", "matplotlib"]
+
+[project.optional-dependencies]
+dev = ["pytest"]
+
+[tool.setuptools]
+packages = ["ecog_decoder"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

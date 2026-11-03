@@ -1,7 +1,7 @@
 """Exp 1b: does adding baseline-corrected low-frequency LMP features to
 high-gamma (feature-level fusion) recover accuracy on coarse grids?"""
 import numpy as np
-from ecog_pipeline import *
+from ecog_decoder.pipeline import *
 
 e, cue, _ = load("ECoG_Handpose.mat")
 on, lab = cue_onsets(cue)

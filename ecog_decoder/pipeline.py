@@ -41,7 +41,7 @@ def decimated_subset(row_offset, col_offset):
 # ---------------------------------------------------------------- preprocessing
 def whiten(x, order=10):
     """Time-domain AR whitening per channel (paper eq. 1-2), coefficients from
-    Yule-Walker on the full recording (label-free, so no label leakage)."""
+    Yule-Walker on the first 60 s of the recording (label-free, so no label leakage)."""
     out = np.empty_like(x)
     for c in range(x.shape[0]):
         xc = x[c] - x[c].mean()

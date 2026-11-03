@@ -1,5 +1,7 @@
 # ECoG hand-pose: grid decimation + continuous glove decoding
 
+**2nd Prize, Data Analysis, BR41N.IO BCI Hackathon (g.tec), 2026.** Decodes three hand gestures from ECoG at 96.7% accuracy under nested cross-validation (one subject), shows how accuracy falls with coarser electrode grids, and decodes finger movement continuously with causal filters.
+
 Builds on Gruenwald et al. (2019), *Front. Neurosci.* 13:901 (TVLDA).
 Data: `ECoG_Handpose.mat` (one subject, 60-electrode 6x10 high-density grid, 5 mm spacing,
 1200 Hz, 90 rock-paper-scissors trials, 30 per gesture, 5-channel data glove).
@@ -7,32 +9,26 @@ Data: `ECoG_Handpose.mat` (one subject, 60-electrode 6x10 high-density grid, 5 m
 ## Files
 | File | What it does |
 |---|---|
-| `exp0_reproduce.py` | Closest reproduction of the paper's full-grid result, incl. a nested-CV check |
-| `exp0b_10mm.py` | Same improvements applied to the simulated 10 mm grids |
-| `ecog_pipeline.py` | Preprocessing (CAR, 50 Hz notch cascade, AR(10) whitening, 50-300 Hz log-power in 50 ms bins) and TVLDA with PCA + one-vs-one min-max, following the paper |
-| `exp1_decimation.py` | Simulated coarser grids (5/10/15/20 mm, every offset), 2x2 pooled "large contacts", random electrode subsets |
-| `exp1b_lmp_fusion.py` | Adds low-frequency LMP features to high-gamma |
-| `exp2_glove.py` | Continuous ridge-regression decoding of the 5 glove channels (causal 0-500 ms lags, blocked 5-fold CV) |
-| `make_figures.py` | Produces `figures/fig1_decimation.png`, `figures/fig2_glove.png` from `results/` |
+| `ecog_decoder/pipeline.py` | Preprocessing (CAR, 50 Hz notch cascade, AR(10) whitening, 50-300 Hz log-power in 50 ms bins) and TVLDA with PCA + one-vs-one min-max, following the paper |
+| `ecog_decoder/continuous.py` | Causal lagging and smoothing for continuous decoding |
+| `experiments/exp0_reproduce.py` | Closest reproduction of the paper's full-grid result, incl. a nested-CV check |
+| `experiments/exp0b_10mm.py` | Same improvements applied to the simulated 10 mm grids |
+| `experiments/exp1_decimation.py` | Simulated coarser grids (5/10/15/20 mm, every offset), 2x2 pooled "large contacts", random electrode subsets |
+| `experiments/exp1b_lmp_fusion.py` | Adds low-frequency LMP features to high-gamma |
+| `experiments/exp2_glove.py` | Continuous ridge-regression decoding of the 5 glove channels (causal 0-500 ms lags, blocked 5-fold CV) |
+| `experiments/make_figures.py` | Produces `figures/fig1_decimation.png`, `figures/fig2_glove.png` from `results/` |
 
 ## Data
 The recording is **not** in this repository (123 MB, above GitHub's 100 MB file limit, and it is patient data).
 
-## Setup
-`pip install -r requirements.txt`
-
 ## Run
-Outputs go to `results/` and `figures/`. Put `ECoG_Handpose.mat` in this folder, then:
+Put `ECoG_Handpose.mat` in this folder, then:
 
 ```bash
-for c in 0 1 2; do python exp0_reproduce.py config $c; done
-python exp0_reproduce.py nested
-python exp0_reproduce.py summary
-python exp0b_10mm.py
-python exp1_decimation.py && python exp1b_lmp_fusion.py && python exp2_glove.py && python make_figures.py
+pip install -e ".[dev]"
+pytest -q        # tests use synthetic signals, no data file needed
+./run_all.sh     # reproduces every result and figure, in a few minutes on a laptop
 ```
-
-Needs numpy, scipy, scikit-learn and matplotlib. Runs in a few minutes on a laptop.
 
 ## Results (10 repeats of stratified 10-fold CV; NF = best of 1-3 PCA components, as in the paper)
 
@@ -81,3 +77,4 @@ LMP fusion (exp1b) did **not** help: concatenating LMP with high-gamma lowered a
   so the regression largely tracks *which gesture* is made, not independent finger control.
   The oracle row shows how much of the glove signal a perfect gesture recogniser would explain.
 - Whitening coefficients are estimated from the first 60 s of the recording (label-free).
+- Filters are causal, but whitening subtracts the whole-recording mean, so this is an offline analysis. The effect on earlier bins is negligible (under 0.001 in log power on synthetic data), and a live system would use a running mean.

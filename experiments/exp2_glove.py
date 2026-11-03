@@ -9,7 +9,8 @@ os.makedirs('results', exist_ok=True); os.makedirs('figures', exist_ok=True)
 import json
 import numpy as np
 from sklearn.linear_model import RidgeCV
-from ecog_pipeline import *
+from ecog_decoder.pipeline import *
+from ecog_decoder.continuous import lagged as _lagged, smooth_pred
 
 FINGERS = ["thumb", "index", "middle", "ring", "little"]
 LAGS = 11                  # 0..10 bins = 0..500 ms of past features
@@ -23,29 +24,12 @@ G = glove[:, :nb * BIN].reshape(5, nb, BIN).mean(2).T          # (T, 5) at 20 Hz
 cue_b = cue[:nb * BIN].reshape(nb, BIN)[:, 0]
 
 
-def lagged(F):
-    """(C, T) -> (T, C*LAGS), row t holds features from t-LAGS+1..t (causal)."""
-    C, T = F.shape
-    out = np.zeros((T, C * LAGS))
-    for l in range(LAGS):
-        out[l:, l * C:(l + 1) * C] = F[:, :T - l].T
-    return out
-
-
 def features(ecog_subset, lmp=False):
     F = highgamma_logpower(ecog_subset)
     if lmp:
         L = lowfreq_lmp(ecog_subset)[:, :F.shape[1]]
         F = np.vstack([F, L])
-    return lagged(F)
-
-
-def smooth_pred(p, k=5):
-    """Causal moving average of the decoder output (250 ms)."""
-    out = np.copy(p)
-    for t in range(len(p)):
-        out[t] = p[max(0, t - k + 1):t + 1].mean(0)
-    return out
+    return _lagged(F, LAGS)
 
 
 def blocked_cv(Z, Y):
